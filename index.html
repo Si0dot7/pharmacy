@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PharmaForecast AI — Demo</title>
+<title>PharmaForecast AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
@@ -20,8 +20,8 @@
   --accent3:#ffb347;
   --accent4:#ff5c6a;
   --text:#eef0f6;
-  --text2:#8b96b0;
-  --text3:#4a5470;
+  --text2:#b0bcd4;
+  --text3:#7a89a8;
   --border:#1e2a40;
   --border2:#2a3a58;
   --font-display:'Syne',sans-serif;
@@ -79,9 +79,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .kpi.blue::before{background:var(--accent2)}
 .kpi.amber::before{background:var(--accent3)}
 .kpi.red::before{background:var(--accent4)}
-.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);margin-bottom:10px;font-weight:400}
-.kpi-val{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1;margin-bottom:6px;letter-spacing:-1px}
-.kpi-sub{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.kpi-label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--text2);margin-bottom:10px;font-weight:500}
+.kpi-val{font-family:var(--font-body);font-size:28px;font-weight:700;line-height:1;margin-bottom:6px;letter-spacing:-.5px}
+.kpi-sub{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:4px}
 .arrow-up{color:var(--accent)}
 .arrow-dn{color:var(--accent4)}
 .arrow-warn{color:var(--accent3)}
@@ -97,8 +97,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
   background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px;
 }
 .card-head{
-  font-size:11px;text-transform:uppercase;letter-spacing:.9px;
-  color:var(--text3);margin-bottom:14px;
+  font-size:12px;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--text2);margin-bottom:14px;
   display:flex;align-items:center;justify-content:space-between;
 }
 .card-head b{font-family:var(--font-mono);font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0;font-weight:400}
@@ -148,19 +148,19 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 }
 .sel:focus{border-color:var(--accent)}
 .sel:hover{border-color:var(--border2)}
-.ctrl-label{font-size:12px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.ctrl-label{font-size:13px;color:var(--text2);letter-spacing:.3px;text-transform:uppercase}
 
 /* INVENTORY */
 .inv-item{background:var(--bg3);border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--border)}
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
 .inv-name{font-size:14px;font-weight:500;color:var(--text)}
-.inv-loc{font-size:11px;color:var(--text3);margin-top:2px}
+.inv-loc{font-size:12px;color:var(--text2);margin-top:2px}
 .inv-track{height:6px;background:var(--bg5);border-radius:3px;overflow:hidden;margin-bottom:8px}
 .inv-fill{height:100%;border-radius:3px}
 .inv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .inv-stat{background:var(--bg2);border-radius:6px;padding:8px 10px}
-.inv-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
-.inv-stat-val{font-size:15px;font-weight:600;font-family:var(--font-mono)}
+.inv-stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.inv-stat-val{font-size:16px;font-weight:600;font-family:var(--font-body)}
 
 /* ALERT */
 .alert{
@@ -184,9 +184,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fc{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
 .fc-icon{font-size:22px;margin-bottom:8px}
-.fc-name{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
-.fc-val{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-1px}
-.fc-desc{font-size:11px;color:var(--text3);margin-top:3px}
+.fc-name{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.fc-val{font-family:var(--font-body);font-size:22px;font-weight:700;letter-spacing:-.5px}
+.fc-desc{font-size:12px;color:var(--text2);margin-top:3px}
 
 /* MODEL BADGES */
 .model-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--bg3);border-radius:7px;margin-bottom:7px;font-size:13px}
@@ -198,14 +198,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .metric-sm span{font-family:var(--font-mono);color:var(--accent);margin-left:4px}
 
 /* SECTION TITLE */
-.section-title{font-family:var(--font-display);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title{font-family:var(--font-body);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
 
 /* DATA TABLE INFO */
 .data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .data-cell{background:var(--bg3);border-radius:7px;padding:10px 12px}
-.data-cell-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
-.data-cell-val{font-size:15px;font-weight:600;color:var(--text);font-family:var(--font-mono)}
+.data-cell-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.data-cell-val{font-size:16px;font-weight:600;color:var(--text);font-family:var(--font-body)}
 
 /* CONFIDENCE INTERVAL LEGEND */
 .legend-row{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap}
@@ -223,10 +223,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .whatif-val{width:60px;text-align:right;font-family:var(--font-mono);color:var(--accent);font-size:13px}
 .whatif-result{margin-top:12px;padding:10px;background:var(--bg2);border-radius:7px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
 .whatif-result-label{color:var(--text2)}
-.whatif-result-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent);letter-spacing:-1px}
+.whatif-result-val{font-family:var(--font-body);font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-.5px}
 
 /* FOOTER */
-.footer-bar{position:fixed;bottom:0;left:0;right:0;height:32px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:11px;color:var(--text3);z-index:100;font-family:var(--font-mono)}
+.footer-bar{position:fixed;bottom:0;left:0;right:0;height:32px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:12px;color:var(--text2);z-index:100;font-family:var(--font-mono)}
 
 /* PAGE SCROLLBAR padding */
 .page{padding-bottom:40px}
@@ -237,11 +237,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 <div class="shell">
   <!-- TOP BAR -->
   <div class="topbar">
-    <div class="logo-wrap">
-      <div class="logo-pulse"></div>
-      <span class="logo-text">Pharma<span>Forecast</span> AI</span>
-      <span class="logo-badge">DEMO v1.0</span>
-    </div>
+      <div class="logo-wrap">
+        <div class="logo-pulse"></div>
+        <span class="logo-text">Pharma<span>Forecast</span> AI</span>
+      </div>
 
     <div class="nav-tabs">
       <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -341,7 +340,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
           <option>ขอนแก่น</option>
         </select>
         <span class="ctrl-label">โมเดล:</span>
-        <select class="sel">
+        <select class="sel" id="fc-model" onchange="updateForecast()">
           <option>XGBoost (แนะนำ)</option>
           <option>Prophet</option>
           <option>LSTM Ensemble</option>
@@ -416,9 +415,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
         <div class="inv-track"><div class="inv-fill" style="width:64%;background:var(--accent3)"></div></div>
         <div class="inv-stats">
-          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">320</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">500</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">250</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">320</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">500</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">250</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
         </div>
       </div>
 
@@ -429,9 +428,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
         <div class="inv-track"><div class="inv-fill" style="width:15%;background:var(--accent4)"></div></div>
         <div class="inv-stats">
-          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent4)">48</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">320</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">400</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent4)">48</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">320</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">400</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
         </div>
       </div>
 
@@ -442,9 +441,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
         <div class="inv-track"><div class="inv-fill" style="width:82%;background:var(--accent)"></div></div>
         <div class="inv-stats">
-          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent)">740</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">180</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--text3)">—</div><div style="font-size:10px;color:var(--text3)">ไม่จำเป็น</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent)">740</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">180</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--text3)">—</div><div style="font-size:12px;color:var(--text2)">ไม่จำเป็น</div></div>
         </div>
       </div>
 
@@ -455,9 +454,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
         </div>
         <div class="inv-track"><div class="inv-fill" style="width:38%;background:var(--accent3)"></div></div>
         <div class="inv-stats">
-          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">190</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">280</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
-          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">150</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">190</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">280</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">150</div><div style="font-size:12px;color:var(--text2)">กล่อง</div></div>
         </div>
       </div>
 
@@ -526,10 +525,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
           <div class="card">
             <div class="card-head">ข้อมูล Training Dataset</div>
             <div class="data-grid">
-              <div class="data-cell"><div class="data-cell-label">ระยะเวลา</div><div class="data-cell-val">3 ปี</div><div style="font-size:10px;color:var(--text3)">2022 – 2025</div></div>
-              <div class="data-cell"><div class="data-cell-label">จำนวน Records</div><div class="data-cell-val">142,800</div><div style="font-size:10px;color:var(--text3)">rows</div></div>
-              <div class="data-cell"><div class="data-cell-label">จังหวัด</div><div class="data-cell-val">77</div><div style="font-size:10px;color:var(--text3)">จังหวัดทั่วไทย</div></div>
-              <div class="data-cell"><div class="data-cell-label">ประเภทยา</div><div class="data-cell-val">24</div><div style="font-size:10px;color:var(--text3)">รายการ</div></div>
+              <div class="data-cell"><div class="data-cell-label">ระยะเวลา</div><div class="data-cell-val">3 ปี</div><div style="font-size:12px;color:var(--text2)">2022 – 2025</div></div>
+              <div class="data-cell"><div class="data-cell-label">จำนวน Records</div><div class="data-cell-val">142,800</div><div style="font-size:12px;color:var(--text2)">rows</div></div>
+              <div class="data-cell"><div class="data-cell-label">จังหวัด</div><div class="data-cell-val">77</div><div style="font-size:12px;color:var(--text2)">จังหวัดทั่วไทย</div></div>
+              <div class="data-cell"><div class="data-cell-label">ประเภทยา</div><div class="data-cell-val">24</div><div style="font-size:12px;color:var(--text2)">รายการ</div></div>
             </div>
           </div>
         </div>
@@ -609,23 +608,23 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 
             <div class="whatif-result" style="margin-bottom:10px">
               <div>
-                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">ยอดขายคาดการณ์ (กล่อง/เดือน)</div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:4px">ยอดขายคาดการณ์ (กล่อง/เดือน)</div>
                 <div class="whatif-result-val" id="wi-forecast">14,280</div>
               </div>
               <div style="text-align:right">
-                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">เปลี่ยนแปลงจาก baseline</div>
-                <div id="wi-delta" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent)">+17.8%</div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:4px">เปลี่ยนแปลงจาก baseline</div>
+                <div id="wi-delta" style="font-family:var(--font-body);font-size:22px;font-weight:700;color:var(--accent)">+17.8%</div>
               </div>
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
               <div style="flex:1;min-width:100px;background:var(--bg3);border-radius:8px;padding:10px">
-                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">สต๊อกที่ควรมี</div>
-                <div id="wi-stock" style="font-family:var(--font-mono);font-size:18px;color:var(--accent2)">850 กล่อง</div>
+                <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">สต๊อกที่ควรมี</div>
+                <div id="wi-stock" style="font-family:var(--font-body);font-size:18px;font-weight:600;color:var(--accent2)">850 กล่อง</div>
               </div>
               <div style="flex:1;min-width:100px;background:var(--bg3);border-radius:8px;padding:10px">
-                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ความเสี่ยงขาดสต๊อก</div>
-                <div id="wi-risk-level" style="font-family:var(--font-mono);font-size:18px;color:var(--accent3)">ปานกลาง</div>
+                <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ความเสี่ยงขาดสต๊อก</div>
+                <div id="wi-risk-level" style="font-family:var(--font-body);font-size:18px;font-weight:600;color:var(--accent3)">ปานกลาง</div>
               </div>
             </div>
 
@@ -651,15 +650,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 
 <!-- FOOTER -->
 <div class="footer-bar">
-  <span>PharmaForecast AI — Demo v1.0 &nbsp;|&nbsp; Synthetic Data for Presentation Purposes</span>
+  
   <span style="color:var(--accent)">Model: XGBoost + Prophet + LSTM Ensemble</span>
 </div>
 
 <script>
 // ─── CHART DEFAULTS ───
-Chart.defaults.color = '#8b96b0';
-Chart.defaults.font.family = "'IBM Plex Mono', monospace";
-Chart.defaults.font.size = 11;
+Chart.defaults.color = '#b0bcd4';
+Chart.defaults.font.family = "'IBM Plex Sans Thai', sans-serif";
+Chart.defaults.font.size = 12;
 const gridColor = '#1e2a40';
 
 // ─── PAGE SWITCHING ───
@@ -724,23 +723,80 @@ function initDrugChart() {
 
 // ─── FORECAST TREND CHART ───
 let fcTrendInst;
+
+// Base data per province (scale multipliers)
+const provData = {
+  'กรุงเทพมหานคร': { scale: 1.0,  name: 'กรุงเทพมหานคร' },
+  'เชียงใหม่':      { scale: 0.72, name: 'เชียงใหม่' },
+  'ภูเก็ต':         { scale: 0.55, name: 'ภูเก็ต' },
+  'นครราชสีมา':    { scale: 0.68, name: 'นครราชสีมา' },
+  'ขอนแก่น':       { scale: 0.62, name: 'ขอนแก่น' },
+};
+// Model variance offset
+const modelData = {
+  'XGBoost (แนะนำ)': { fuzz: 0,    ciW: 700  },
+  'Prophet':          { fuzz: 0.04, ciW: 950  },
+  'LSTM Ensemble':    { fuzz: 0.02, ciW: 800  },
+};
+
+function getFcData() {
+  const drug  = document.getElementById('fc-drug')?.value  || 'Paracetamol 500mg';
+  const prov  = document.getElementById('fc-prov')?.value  || 'กรุงเทพมหานคร';
+  const model = document.getElementById('fc-model')?.value || 'XGBoost (แนะนำ)';
+
+  const ps = provData[prov]?.scale  ?? 1.0;
+  const mf = modelData[model]?.fuzz ?? 0;
+  const mw = modelData[model]?.ciW  ?? 700;
+
+  const baseHist = [9800,10200,11500,13100,12800,10900,10500,11200,10300,11000,11600,12100];
+  const baseFc   = [12500, 13800, 15200];
+
+  const hist  = baseHist.map(v => Math.round(v * ps));
+  const fc    = baseFc.map((v,i) => Math.round(v * ps * (1 + mf * (i - 1))));
+  const upper = fc.map(v => v + Math.round(mw * ps));
+  const lower = fc.map(v => v - Math.round(mw * ps));
+
+  return { hist, fc, upper, lower };
+}
+
+function updateForecastTable(hist, fc, upper, lower) {
+  const months = ['พ.ค. 2026','มิ.ย. 2026','ก.ค. 2026'];
+  const prevYear = hist.slice(0,3);
+  const tbody = document.querySelector('#page-forecast .fc-tbl tbody');
+  if (!tbody) return;
+  tbody.innerHTML = fc.map((v, i) => {
+    const py = prevYear[i] || Math.round(v * 0.9);
+    const chg = (((v - py) / py) * 100).toFixed(1);
+    const sign = chg >= 0 ? '↑' : '↓';
+    const cls  = chg >= 0 ? 'p-green' : 'p-red';
+    return `<tr>
+      <td><b>${months[i]}</b></td>
+      <td class="mono" style="color:var(--accent)">${v.toLocaleString()}</td>
+      <td class="mono" style="color:var(--text2);font-size:11px">${lower[i].toLocaleString()} – ${upper[i].toLocaleString()}</td>
+      <td><span class="pill ${cls}">${sign} ${Math.abs(chg)}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
 function initFcTrendChart() {
-  if (fcTrendInst) return;
   const lbs = ['พ.ค.25','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.','ม.ค.26','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.'];
-  const hist = [9800,10200,11500,13100,12800,10900,10500,11200,10300,11000,11600,12100,null,null,null];
-  const fc   = [null,null,null,null,null,null,null,null,null,null,null,12100,12500,13800,15200];
-  const upper= [null,null,null,null,null,null,null,null,null,null,null,12700,13200,14700,16300];
-  const lower= [null,null,null,null,null,null,null,null,null,null,null,11500,11800,12900,14100];
+  const { hist, fc, upper, lower } = getFcData();
+  const histFull  = [...hist, null, null, null];
+  const fcFull    = [...Array(12).fill(null), ...fc];
+  const upperFull = [...Array(12).fill(null), ...upper];
+  const lowerFull = [...Array(12).fill(null), ...lower];
+
   const ctx = document.getElementById('fcTrendChart').getContext('2d');
+  if (fcTrendInst) { fcTrendInst.destroy(); fcTrendInst = null; }
   fcTrendInst = new Chart(ctx, {
     type: 'line',
     data: {
       labels: lbs,
       datasets: [
-        { label: 'Actual', data: hist, borderColor: '#00e5b4', tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
-        { label: 'Forecast', data: fc, borderColor: '#4f8fff', borderDash: [5,4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
-        { label: 'Upper CI', data: upper, borderColor: 'transparent', pointRadius: 0, fill: false },
-        { label: 'Lower CI', data: lower, borderColor: 'transparent', pointRadius: 0, fill: 2, backgroundColor: '#4f8fff18' }
+        { label: 'Actual',    data: histFull,  borderColor: '#00e5b4', tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
+        { label: 'Forecast',  data: fcFull,    borderColor: '#4f8fff', borderDash: [5,4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
+        { label: 'Upper CI',  data: upperFull, borderColor: 'transparent', pointRadius: 0, fill: false },
+        { label: 'Lower CI',  data: lowerFull, borderColor: 'transparent', pointRadius: 0, fill: 2, backgroundColor: '#4f8fff18' }
       ]
     },
     options: {
@@ -752,6 +808,24 @@ function initFcTrendChart() {
       }
     }
   });
+  updateForecastTable(hist, fc, upper, lower);
+}
+
+function updateForecast() {
+  const { hist, fc, upper, lower } = getFcData();
+  if (!fcTrendInst) { initFcTrendChart(); return; }
+
+  const histFull  = [...hist, null, null, null];
+  const fcFull    = [...Array(12).fill(null), ...fc];
+  const upperFull = [...Array(12).fill(null), ...upper];
+  const lowerFull = [...Array(12).fill(null), ...lower];
+
+  fcTrendInst.data.datasets[0].data = histFull;
+  fcTrendInst.data.datasets[1].data = fcFull;
+  fcTrendInst.data.datasets[2].data = upperFull;
+  fcTrendInst.data.datasets[3].data = lowerFull;
+  fcTrendInst.update();
+  updateForecastTable(hist, fc, upper, lower);
 }
 
 // ─── SEASONAL PATTERN ───
