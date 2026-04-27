@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaForecast AI — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080c14;
+  --bg2:#0d1220;
+  --bg3:#111827;
+  --bg4:#1a2236;
+  --bg5:#202840;
+  --accent:#00e5b4;
+  --accent-dim:#00e5b422;
+  --accent2:#4f8fff;
+  --accent3:#ffb347;
+  --accent4:#ff5c6a;
+  --text:#eef0f6;
+  --text2:#8b96b0;
+  --text3:#4a5470;
+  --border:#1e2a40;
+  --border2:#2a3a58;
+  --font-display:'Syne',sans-serif;
+  --font-body:'IBM Plex Sans Thai',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+/* LAYOUT */
+.shell{display:grid;grid-template-rows:56px 1fr;height:100vh}
+.topbar{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;gap:0;
+  position:relative;
+  z-index:100;
+}
+.logo-wrap{display:flex;align-items:center;gap:10px;margin-right:40px}
+.logo-pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);position:relative}
+.logo-pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--accent);opacity:.5;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.5);opacity:0}}
+.logo-text{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.2px;color:var(--text)}
+.logo-text span{color:var(--accent)}
+.logo-badge{font-size:10px;background:var(--accent-dim);color:var(--accent);padding:2px 8px;border-radius:3px;border:1px solid #00e5b433;font-family:var(--font-mono);letter-spacing:.5px}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.tab{
+  font-family:var(--font-body);font-size:13px;font-weight:400;
+  color:var(--text2);background:none;border:none;
+  padding:8px 18px;border-radius:6px;cursor:pointer;
+  transition:all .2s;position:relative;letter-spacing:.2px;
+}
+.tab.active{color:var(--text);background:var(--bg4)}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:18px;right:18px;height:2px;background:var(--accent);border-radius:2px}
+.tab:hover:not(.active){color:var(--text);background:var(--bg3)}
+.topbar-right{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text2)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite;display:inline-block;margin-right:5px}
+/* MAIN CONTENT */
+.main{overflow:hidden;display:grid;grid-template-columns:1fr}
+.page{display:none;height:calc(100vh - 56px);overflow-y:auto;padding:24px 28px;animation:fadein .25s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;position:relative;overflow:hidden;
+  transition:border-color .2s;
+}
+.kpi:hover{border-color:var(--border2)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px}
+.kpi.green::before{background:var(--accent)}
+.kpi.blue::before{background:var(--accent2)}
+.kpi.amber::before{background:var(--accent3)}
+.kpi.red::before{background:var(--accent4)}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);margin-bottom:10px;font-weight:400}
+.kpi-val{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1;margin-bottom:6px;letter-spacing:-1px}
+.kpi-sub{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.arrow-up{color:var(--accent)}
+.arrow-dn{color:var(--accent4)}
+.arrow-warn{color:var(--accent3)}
+
+/* GRID LAYOUTS */
+.g2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px}
+
+/* CARD */
+.card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px;
+}
+.card-head{
+  font-size:11px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--text3);margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-head b{font-family:var(--font-mono);font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0;font-weight:400}
+
+/* CHART WRAPPERS */
+.ch180{position:relative;width:100%;height:180px}
+.ch220{position:relative;width:100%;height:220px}
+.ch150{position:relative;width:100%;height:150px}
+.ch160{position:relative;width:100%;height:160px}
+
+/* RISK BARS */
+.risk-list{display:flex;flex-direction:column;gap:7px}
+.risk-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;background:var(--bg3);border-radius:8px;
+  font-size:12px;border:1px solid transparent;
+  transition:border-color .2s;cursor:default;
+}
+.risk-item:hover{border-color:var(--border2)}
+.risk-name{width:90px;flex-shrink:0;color:var(--text)}
+.risk-track{flex:1;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.risk-fill{height:100%;border-radius:2px}
+.pill{font-size:10px;padding:2px 9px;border-radius:3px;font-weight:500;font-family:var(--font-mono);letter-spacing:.3px;flex-shrink:0}
+.p-red{background:#ff5c6a18;color:var(--accent4);border:1px solid #ff5c6a30}
+.p-amber{background:#ffb34718;color:var(--accent3);border:1px solid #ffb34730}
+.p-green{background:#00e5b418;color:var(--accent);border:1px solid #00e5b430}
+.p-blue{background:#4f8fff18;color:var(--accent2);border:1px solid #4f8fff30}
+
+/* FORECAST TABLE */
+.fc-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.fc-tbl th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);border-bottom:1px solid var(--border);font-weight:400}
+.fc-tbl td{padding:11px 10px;border-bottom:1px solid var(--border)}
+.fc-tbl tr:last-child td{border-bottom:none}
+.fc-tbl tr:hover td{background:var(--bg3)}
+.mono{font-family:var(--font-mono)}
+
+/* CONTROLS */
+.ctrl-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.sel{
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  padding:8px 14px;border-radius:8px;font-size:13px;
+  font-family:var(--font-body);cursor:pointer;outline:none;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b96b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:30px;transition:border-color .2s;
+}
+.sel:focus{border-color:var(--accent)}
+.sel:hover{border-color:var(--border2)}
+.ctrl-label{font-size:12px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+
+/* INVENTORY */
+.inv-item{background:var(--bg3);border-radius:10px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--border)}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.inv-name{font-size:14px;font-weight:500;color:var(--text)}
+.inv-loc{font-size:11px;color:var(--text3);margin-top:2px}
+.inv-track{height:6px;background:var(--bg5);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.inv-fill{height:100%;border-radius:3px}
+.inv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.inv-stat{background:var(--bg2);border-radius:6px;padding:8px 10px}
+.inv-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.inv-stat-val{font-size:15px;font-weight:600;font-family:var(--font-mono)}
+
+/* ALERT */
+.alert{
+  background:#ff5c6a0d;border:1px solid #ff5c6a25;
+  border-radius:8px;padding:10px 14px;margin-bottom:16px;
+  font-size:13px;display:flex;align-items:center;gap:10px;
+}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--accent4);flex-shrink:0;animation:pulse 1.2s infinite}
+.alert b{color:var(--accent4)}
+.alert-info{background:#4f8fff0d;border-color:#4f8fff25}
+.alert-info .alert-dot{background:var(--accent2)}
+.alert-info b{color:var(--accent2)}
+
+/* SHAP */
+.shap-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.shap-lbl{width:170px;flex-shrink:0;color:var(--text2)}
+.shap-track{flex:1;height:16px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.shap-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-family:var(--font-mono);font-weight:500;justify-content:flex-end;transition:width .8s ease}
+
+/* FACTOR CARDS */
+.factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
+.fc-icon{font-size:22px;margin-bottom:8px}
+.fc-name{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.fc-val{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-1px}
+.fc-desc{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* MODEL BADGES */
+.model-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--bg3);border-radius:7px;margin-bottom:7px;font-size:13px}
+.model-name{color:var(--text)}
+.model-score{font-family:var(--font-mono);font-size:12px}
+
+/* METRIC SMALL */
+.metric-sm{display:flex;gap:20px;font-size:12px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.metric-sm span{font-family:var(--font-mono);color:var(--accent);margin-left:4px}
+
+/* SECTION TITLE */
+.section-title{font-family:var(--font-display);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* DATA TABLE INFO */
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.data-cell{background:var(--bg3);border-radius:7px;padding:10px 12px}
+.data-cell-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+.data-cell-val{font-size:15px;font-weight:600;color:var(--text);font-family:var(--font-mono)}
+
+/* CONFIDENCE INTERVAL LEGEND */
+.legend-row{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:2px}
+.legend-line{width:20px;height:2px;border-radius:1px}
+.legend-dash{width:20px;height:0;border-top:2px dashed}
+
+/* WHAT-IF SECTION */
+.whatif-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.whatif-header{font-size:12px;color:var(--text2);margin-bottom:10px;display:flex;justify-content:space-between}
+.whatif-slider-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:13px}
+.whatif-label{width:140px;flex-shrink:0;color:var(--text2)}
+.whatif-slider{flex:1;accent-color:var(--accent)}
+.whatif-val{width:60px;text-align:right;font-family:var(--font-mono);color:var(--accent);font-size:13px}
+.whatif-result{margin-top:12px;padding:10px;background:var(--bg2);border-radius:7px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.whatif-result-label{color:var(--text2)}
+.whatif-result-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent);letter-spacing:-1px}
+
+/* FOOTER */
+.footer-bar{position:fixed;bottom:0;left:0;right:0;height:32px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:11px;color:var(--text3);z-index:100;font-family:var(--font-mono)}
+
+/* PAGE SCROLLBAR padding */
+.page{padding-bottom:40px}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo-wrap">
+      <div class="logo-pulse"></div>
+      <span class="logo-text">Pharma<span>Forecast</span> AI</span>
+      <span class="logo-badge">DEMO v1.0</span>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button class="tab" onclick="showPage('forecast',this)">Forecast</button>
+      <button class="tab" onclick="showPage('inventory',this)">Inventory</button>
+      <button class="tab" onclick="showPage('explain',this)">Explain AI</button>
+      <button class="tab" onclick="showPage('whatif',this)">What-If</button>
+    </div>
+
+    <div class="topbar-right">
+      <span><span class="live-dot"></span>Live</span>
+      <span style="color:var(--text3)">|</span>
+      <span>อัปเดต <b style="color:var(--accent);font-family:var(--font-mono)">27 เม.ย. 2026 09:45</b></span>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="main">
+
+    <!-- ─── PAGE: DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="kpi-row">
+        <div class="kpi green">
+          <div class="kpi-label">ยอดขายเดือนนี้</div>
+          <div class="kpi-val" style="color:var(--accent)">฿2.84M</div>
+          <div class="kpi-sub"><span class="arrow-up">↑ 12.4%</span>&nbsp;จากเดือนที่แล้ว</div>
+        </div>
+        <div class="kpi blue">
+          <div class="kpi-label">คาดการณ์เดือนหน้า</div>
+          <div class="kpi-val" style="color:var(--accent2)">฿3.21M</div>
+          <div class="kpi-sub"><span class="arrow-up">↑ 13.0%</span>&nbsp;confidence 88%</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-label">Top ยาขายดีสุด</div>
+          <div class="kpi-val" style="color:var(--accent3);font-size:20px;letter-spacing:-.5px">Paracetamol</div>
+          <div class="kpi-sub">15,200 กล่อง / เดือน</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-label">จังหวัดเสี่ยงขาดสต๊อก</div>
+          <div class="kpi-val" style="color:var(--accent4)">3</div>
+          <div class="kpi-sub"><span class="arrow-warn">⚠</span>&nbsp;เชียงใหม่ โคราช สงขลา</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-head">ยอดขายจริง vs คาดการณ์ (9 เดือน) <b>ล้านบาท</b></div>
+          <div class="legend-row">
+            <div class="legend-item"><div class="legend-line" style="background:var(--accent)"></div>ยอดขายจริง</div>
+            <div class="legend-item"><div class="legend-dash" style="border-color:var(--accent2)"></div>คาดการณ์</div>
+          </div>
+          <div class="ch220"><canvas id="mainChart" role="img" aria-label="กราฟยอดขายจริง vs คาดการณ์ 9 เดือน">ยอดขายจริงและคาดการณ์รายเดือน</canvas></div>
+          <div class="metric-sm">
+            <div>MAE: <span>342</span></div>
+            <div>MAPE: <span>4.2%</span></div>
+            <div>R²: <span>0.94</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">ความเสี่ยงขาดสต๊อก</div>
+          <div class="risk-list">
+            <div class="risk-item"><span class="risk-name">เชียงใหม่</span><div class="risk-track"><div class="risk-fill" style="width:88%;background:var(--accent4)"></div></div><span class="pill p-red">วิกฤต 88%</span></div>
+            <div class="risk-item"><span class="risk-name">นครราชสีมา</span><div class="risk-track"><div class="risk-fill" style="width:65%;background:var(--accent3)"></div></div><span class="pill p-amber">เฝ้าระวัง</span></div>
+            <div class="risk-item"><span class="risk-name">สงขลา</span><div class="risk-track"><div class="risk-fill" style="width:52%;background:var(--accent3)"></div></div><span class="pill p-amber">เฝ้าระวัง</span></div>
+            <div class="risk-item"><span class="risk-name">กรุงเทพ</span><div class="risk-track"><div class="risk-fill" style="width:28%;background:var(--accent)"></div></div><span class="pill p-green">ปกติ</span></div>
+            <div class="risk-item"><span class="risk-name">ขอนแก่น</span><div class="risk-track"><div class="risk-fill" style="width:20%;background:var(--accent)"></div></div><span class="pill p-green">ปกติ</span></div>
+            <div class="risk-item"><span class="risk-name">ภูเก็ต</span><div class="risk-track"><div class="risk-fill" style="width:15%;background:var(--accent)"></div></div><span class="pill p-green">ปกติ</span></div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="card-head" style="margin-bottom:10px">ยอดขายรายประเภทยา</div>
+            <div class="ch150"><canvas id="drugChart" role="img" aria-label="กราฟยอดขายรายประเภทยา">ยอดขายยา 5 รายการ</canvas></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── PAGE: FORECAST ─── -->
+    <div class="page" id="page-forecast">
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">ยา:</span>
+        <select class="sel" id="fc-drug" onchange="updateForecast()">
+          <option>Paracetamol 500mg</option>
+          <option>Cetirizine 10mg</option>
+          <option>Amoxicillin 500mg</option>
+          <option>Omeprazole 20mg</option>
+          <option>Metformin 500mg</option>
+        </select>
+        <span class="ctrl-label">จังหวัด:</span>
+        <select class="sel" id="fc-prov" onchange="updateForecast()">
+          <option>กรุงเทพมหานคร</option>
+          <option>เชียงใหม่</option>
+          <option>ภูเก็ต</option>
+          <option>นครราชสีมา</option>
+          <option>ขอนแก่น</option>
+        </select>
+        <span class="ctrl-label">โมเดล:</span>
+        <select class="sel">
+          <option>XGBoost (แนะนำ)</option>
+          <option>Prophet</option>
+          <option>LSTM Ensemble</option>
+        </select>
+      </div>
+
+      <div class="g22">
+        <div class="card">
+          <div class="card-head">ยอดขายจริง 12 เดือน + คาดการณ์ 3 เดือน</div>
+          <div class="legend-row">
+            <div class="legend-item"><div class="legend-line" style="background:var(--accent)"></div>Actual</div>
+            <div class="legend-item"><div class="legend-dash" style="border-color:var(--accent2)"></div>Forecast</div>
+            <div class="legend-item"><div style="width:20px;height:10px;background:#4f8fff18;border-radius:2px"></div>95% CI</div>
+          </div>
+          <div class="ch220"><canvas id="fcTrendChart" role="img" aria-label="กราฟคาดการณ์ยอดขาย">ยอดขายย้อนหลังและคาดการณ์</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">คาดการณ์ 3 เดือนข้างหน้า</div>
+          <table class="fc-tbl">
+            <thead>
+              <tr>
+                <th>เดือน</th>
+                <th>คาดการณ์ (กล่อง)</th>
+                <th>95% CI</th>
+                <th>เทียบปีก่อน</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>พ.ค. 2026</b></td>
+                <td class="mono" style="color:var(--accent)">12,500</td>
+                <td class="mono" style="color:var(--text3);font-size:11px">11,800 – 13,200</td>
+                <td><span class="pill p-green">↑ 8.7%</span></td>
+              </tr>
+              <tr>
+                <td><b>มิ.ย. 2026</b></td>
+                <td class="mono" style="color:var(--accent)">13,800</td>
+                <td class="mono" style="color:var(--text3);font-size:11px">12,900 – 14,700</td>
+                <td><span class="pill p-green">↑ 11.2%</span></td>
+              </tr>
+              <tr>
+                <td><b>ก.ค. 2026</b></td>
+                <td class="mono" style="color:var(--accent)">15,200</td>
+                <td class="mono" style="color:var(--text3);font-size:11px">14,100 – 16,300</td>
+                <td><span class="pill p-green">↑ 16.4%</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <div class="card-head" style="margin-bottom:10px">ยอดขายตามฤดูกาล</div>
+            <div class="ch150"><canvas id="seasonChart" role="img" aria-label="กราฟ seasonality">Seasonality pattern รายเดือน</canvas></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── PAGE: INVENTORY ─── -->
+    <div class="page" id="page-inventory">
+
+      <div class="alert">
+        <div class="alert-dot"></div>
+        <span>⚡ แจ้งเตือน: <b>เชียงใหม่ — Cetirizine 10mg</b> คาดว่าจะขาดสต๊อกใน <b>7 วัน</b> — ควรสั่งซื้อด่วน</span>
+      </div>
+
+      <div class="section-title">สถานะสต๊อกคลังยา</div>
+
+      <div class="inv-item">
+        <div class="inv-header">
+          <div><div class="inv-name">Paracetamol 500mg</div><div class="inv-loc">คลัง กรุงเทพมหานคร — อัปเดต 09:15</div></div>
+          <span class="pill p-amber">เฝ้าระวัง</span>
+        </div>
+        <div class="inv-track"><div class="inv-fill" style="width:64%;background:var(--accent3)"></div></div>
+        <div class="inv-stats">
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">320</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">500</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">250</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+        </div>
+      </div>
+
+      <div class="inv-item" style="border-color:#ff5c6a30">
+        <div class="inv-header">
+          <div><div class="inv-name">Cetirizine 10mg</div><div class="inv-loc">คลัง เชียงใหม่ — อัปเดต 08:40</div></div>
+          <span class="pill p-red">วิกฤต ⚡</span>
+        </div>
+        <div class="inv-track"><div class="inv-fill" style="width:15%;background:var(--accent4)"></div></div>
+        <div class="inv-stats">
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent4)">48</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">320</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">400</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+        </div>
+      </div>
+
+      <div class="inv-item">
+        <div class="inv-header">
+          <div><div class="inv-name">Amoxicillin 500mg</div><div class="inv-loc">คลัง ภูเก็ต — อัปเดต เมื่อวาน 17:00</div></div>
+          <span class="pill p-green">ปกติ</span>
+        </div>
+        <div class="inv-track"><div class="inv-fill" style="width:82%;background:var(--accent)"></div></div>
+        <div class="inv-stats">
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent)">740</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">180</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--text3)">—</div><div style="font-size:10px;color:var(--text3)">ไม่จำเป็น</div></div>
+        </div>
+      </div>
+
+      <div class="inv-item">
+        <div class="inv-header">
+          <div><div class="inv-name">Metformin 500mg</div><div class="inv-loc">คลัง นครราชสีมา — อัปเดต 07:30</div></div>
+          <span class="pill p-amber">เฝ้าระวัง</span>
+        </div>
+        <div class="inv-track"><div class="inv-fill" style="width:38%;background:var(--accent3)"></div></div>
+        <div class="inv-stats">
+          <div class="inv-stat"><div class="inv-stat-label">สต๊อกปัจจุบัน</div><div class="inv-stat-val" style="color:var(--accent3)">190</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">คาดขาย 14 วัน</div><div class="inv-stat-val">280</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+          <div class="inv-stat"><div class="inv-stat-label">แนะนำสั่งเพิ่ม</div><div class="inv-stat-val" style="color:var(--accent)">150</div><div style="font-size:10px;color:var(--text3)">กล่อง</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── PAGE: EXPLAIN AI ─── -->
+    <div class="page" id="page-explain">
+
+      <div class="g22">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head">SHAP Values — ปัจจัยสำคัญที่มีผลต่อยอดขาย</div>
+            <div class="shap-row"><div class="shap-lbl">ฤดูกาลไข้หวัด (มิ.ย.–ส.ค.)</div><div class="shap-track"><div class="shap-fill" style="width:90%;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#0d1220">+30%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">ปริมาณฝน (mm/month)</div><div class="shap-track"><div class="shap-fill" style="width:75%;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#0d1220">+25%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">PM2.5 (μg/m³ > 50)</div><div class="shap-track"><div class="shap-fill" style="width:55%;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#0d1220">+18%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">วันหยุดนักขัตฤกษ์</div><div class="shap-track"><div class="shap-fill" style="width:42%;background:linear-gradient(90deg,var(--accent3),var(--accent4));color:#080c14">+14%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">อุณหภูมิเฉลี่ย (°C)</div><div class="shap-track"><div class="shap-fill" style="width:28%;background:linear-gradient(90deg,var(--accent3),var(--accent4));color:#080c14">+9%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">ประชากรในจังหวัด</div><div class="shap-track"><div class="shap-fill" style="width:20%;background:var(--bg5);color:var(--text2)">+7%</div></div></div>
+            <div class="shap-row"><div class="shap-lbl">วันสิ้นเดือน (pay day)</div><div class="shap-track"><div class="shap-fill" style="width:14%;background:var(--bg5);color:var(--text2)">+5%</div></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">โมเดลที่ใช้ใน Ensemble</div>
+            <div class="model-row"><span class="model-name">XGBoost (Primary)</span><span class="model-score p-green pill">RMSE: 421</span></div>
+            <div class="model-row"><span class="model-name">Prophet (Seasonal)</span><span class="model-score p-green pill">MAPE: 4.8%</span></div>
+            <div class="model-row"><span class="model-name">LSTM (Deep Learning)</span><span class="model-score p-green pill">R²: 0.94</span></div>
+            <div class="metric-sm" style="margin-top:12px;padding-top:12px">
+              <div>ข้อมูลรวม: <span>142,800 rows</span></div>
+              <div>Features: <span>24</span></div>
+              <div>Train/Test: <span>80/20</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head">ปัจจัยภายนอกที่ส่งผลต่อยอดขาย</div>
+            <div class="factor-grid">
+              <div class="fc">
+                <div class="fc-icon">🌧</div>
+                <div class="fc-name">ปริมาณฝน</div>
+                <div class="fc-val" style="color:var(--accent2)">+25%</div>
+                <div class="fc-desc">เพิ่มยาแก้แพ้ & ไข้</div>
+              </div>
+              <div class="fc">
+                <div class="fc-icon">💨</div>
+                <div class="fc-name">PM2.5 สูง</div>
+                <div class="fc-val" style="color:var(--accent3)">+18%</div>
+                <div class="fc-desc">ยาระบบทางเดินหายใจ</div>
+              </div>
+              <div class="fc">
+                <div class="fc-icon">🤧</div>
+                <div class="fc-name">ฤดูไข้หวัด</div>
+                <div class="fc-val" style="color:var(--accent)">+30%</div>
+                <div class="fc-desc">มิ.ย. – ส.ค. ทุกปี</div>
+              </div>
+              <div class="fc">
+                <div class="fc-icon">🌡</div>
+                <div class="fc-name">อุณหภูมิสูง</div>
+                <div class="fc-val" style="color:var(--accent4)">+9%</div>
+                <div class="fc-desc">เพิ่มยาลดไข้</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">ข้อมูล Training Dataset</div>
+            <div class="data-grid">
+              <div class="data-cell"><div class="data-cell-label">ระยะเวลา</div><div class="data-cell-val">3 ปี</div><div style="font-size:10px;color:var(--text3)">2022 – 2025</div></div>
+              <div class="data-cell"><div class="data-cell-label">จำนวน Records</div><div class="data-cell-val">142,800</div><div style="font-size:10px;color:var(--text3)">rows</div></div>
+              <div class="data-cell"><div class="data-cell-label">จังหวัด</div><div class="data-cell-val">77</div><div style="font-size:10px;color:var(--text3)">จังหวัดทั่วไทย</div></div>
+              <div class="data-cell"><div class="data-cell-label">ประเภทยา</div><div class="data-cell-val">24</div><div style="font-size:10px;color:var(--text3)">รายการ</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── PAGE: WHAT-IF ─── -->
+    <div class="page" id="page-whatif">
+
+      <div class="alert alert-info">
+        <div class="alert-dot" style="background:var(--accent2)"></div>
+        <span>🔬 <b>What-If Analysis</b> — ปรับตัวแปรสภาพแวดล้อมเพื่อดูว่ายอดขายจะเปลี่ยนอย่างไร</span>
+      </div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">ยา:</span>
+        <select class="sel" id="wi-drug" onchange="updateWhatif()">
+          <option>Paracetamol 500mg</option>
+          <option>Cetirizine 10mg</option>
+          <option>Amoxicillin 500mg</option>
+        </select>
+        <span class="ctrl-label">จังหวัด:</span>
+        <select class="sel" id="wi-prov" onchange="updateWhatif()">
+          <option>เชียงใหม่</option>
+          <option>กรุงเทพมหานคร</option>
+          <option>ภูเก็ต</option>
+        </select>
+      </div>
+
+      <div class="g22">
+        <div>
+          <div class="card">
+            <div class="card-head">ปรับตัวแปรสภาพแวดล้อม</div>
+
+            <div class="whatif-card">
+              <div class="whatif-header"><span>ปริมาณฝน</span><span style="color:var(--text3);font-size:11px">ค่าปกติ: 80mm</span></div>
+              <div class="whatif-slider-row">
+                <span class="whatif-label">mm/เดือน</span>
+                <input type="range" class="whatif-slider" id="sl-rain" min="0" max="300" value="80" step="10" oninput="updateWhatif()">
+                <span class="whatif-val" id="v-rain">80mm</span>
+              </div>
+            </div>
+
+            <div class="whatif-card">
+              <div class="whatif-header"><span>ค่า PM2.5</span><span style="color:var(--text3);font-size:11px">ค่าปกติ: 35 μg/m³</span></div>
+              <div class="whatif-slider-row">
+                <span class="whatif-label">μg/m³</span>
+                <input type="range" class="whatif-slider" id="sl-pm" min="0" max="200" value="35" step="5" oninput="updateWhatif()">
+                <span class="whatif-val" id="v-pm">35</span>
+              </div>
+            </div>
+
+            <div class="whatif-card">
+              <div class="whatif-header"><span>อุณหภูมิเฉลี่ย</span><span style="color:var(--text3);font-size:11px">ค่าปกติ: 30°C</span></div>
+              <div class="whatif-slider-row">
+                <span class="whatif-label">°Celsius</span>
+                <input type="range" class="whatif-slider" id="sl-temp" min="20" max="42" value="30" step="1" oninput="updateWhatif()">
+                <span class="whatif-val" id="v-temp">30°C</span>
+              </div>
+            </div>
+
+            <div class="whatif-card">
+              <div class="whatif-header"><span>วันหยุดในเดือน</span><span style="color:var(--text3);font-size:11px">ค่าปกติ: 2 วัน</span></div>
+              <div class="whatif-slider-row">
+                <span class="whatif-label">จำนวนวัน</span>
+                <input type="range" class="whatif-slider" id="sl-hol" min="0" max="10" value="2" step="1" oninput="updateWhatif()">
+                <span class="whatif-val" id="v-hol">2 วัน</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head">ผลการทำนายจาก Scenario นี้</div>
+
+            <div class="whatif-result" style="margin-bottom:10px">
+              <div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">ยอดขายคาดการณ์ (กล่อง/เดือน)</div>
+                <div class="whatif-result-val" id="wi-forecast">14,280</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">เปลี่ยนแปลงจาก baseline</div>
+                <div id="wi-delta" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent)">+17.8%</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <div style="flex:1;min-width:100px;background:var(--bg3);border-radius:8px;padding:10px">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">สต๊อกที่ควรมี</div>
+                <div id="wi-stock" style="font-family:var(--font-mono);font-size:18px;color:var(--accent2)">850 กล่อง</div>
+              </div>
+              <div style="flex:1;min-width:100px;background:var(--bg3);border-radius:8px;padding:10px">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ความเสี่ยงขาดสต๊อก</div>
+                <div id="wi-risk-level" style="font-family:var(--font-mono);font-size:18px;color:var(--accent3)">ปานกลาง</div>
+              </div>
+            </div>
+
+            <div class="ch160"><canvas id="wiChart" role="img" aria-label="กราฟ what-if scenario">What-if scenario chart</canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">ปัจจัยที่ขับเคลื่อนการเปลี่ยนแปลง</div>
+            <div id="wi-factors-list" style="display:flex;flex-direction:column;gap:7px;font-size:13px">
+              <div class="risk-item"><span style="flex:1;color:var(--text)">🌧 ฝนเพิ่ม</span><span style="font-family:var(--font-mono);color:var(--accent)">+0.0%</span></div>
+              <div class="risk-item"><span style="flex:1;color:var(--text)">💨 PM2.5 เพิ่ม</span><span style="font-family:var(--font-mono);color:var(--accent)">+0.0%</span></div>
+              <div class="risk-item"><span style="flex:1;color:var(--text)">🌡 อุณหภูมิเพิ่ม</span><span style="font-family:var(--font-mono);color:var(--accent)">+0.0%</span></div>
+              <div class="risk-item"><span style="flex:1;color:var(--text)">📅 วันหยุดเพิ่ม</span><span style="font-family:var(--font-mono);color:var(--accent)">+0.0%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-bar">
+  <span>PharmaForecast AI — Demo v1.0 &nbsp;|&nbsp; Synthetic Data for Presentation Purposes</span>
+  <span style="color:var(--accent)">Model: XGBoost + Prophet + LSTM Ensemble</span>
+</div>
+
+<script>
+// ─── CHART DEFAULTS ───
+Chart.defaults.color = '#8b96b0';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 11;
+const gridColor = '#1e2a40';
+
+// ─── PAGE SWITCHING ───
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'dashboard') { setTimeout(initMainChart, 50); setTimeout(initDrugChart, 50); }
+  if (id === 'forecast') { setTimeout(initFcTrendChart, 50); setTimeout(initSeasonChart, 50); }
+  if (id === 'whatif') { setTimeout(initWiChart, 50); updateWhatif(); }
+}
+
+// ─── DASHBOARD: MAIN LINE CHART ───
+let mainChartInst;
+function initMainChart() {
+  if (mainChartInst) return;
+  const months = ['ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.'];
+  const actual  = [1.80, 2.02, 2.08, 2.18, 2.35, 2.51, 2.58, 2.68, 2.84, null, null, null];
+  const fcAll   = [null,null,null,null,null,null,null,null, 2.84, 3.00, 3.10, 3.21];
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  mainChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'ยอดขายจริง', data: actual, borderColor: '#00e5b4', backgroundColor: '#00e5b410', fill: true, tension: 0.45, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2 },
+        { label: 'คาดการณ์', data: fcAll, borderColor: '#4f8fff', borderDash: [6, 4], tension: 0.45, pointRadius: 4, borderWidth: 2, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { maxRotation: 0 } },
+        y: { grid: { color: gridColor }, ticks: { callback: v => '฿' + v.toFixed(1) + 'M' } }
+      }
+    }
+  });
+}
+
+// ─── DASHBOARD: DRUG DONUT ───
+let drugChartInst;
+function initDrugChart() {
+  if (drugChartInst) return;
+  const ctx = document.getElementById('drugChart').getContext('2d');
+  drugChartInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Paracetamol','Cetirizine','Amoxicillin','Metformin','อื่นๆ'],
+      datasets: [{ data: [35, 22, 18, 14, 11], backgroundColor: ['#00e5b4','#4f8fff','#ffb347','#ff5c6a','#4a5470'], borderColor: '#0d1220', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { usePointStyle: true, pointStyleWidth: 10, padding: 12 } }
+      },
+      cutout: '65%'
+    }
+  });
+}
+
+// ─── FORECAST TREND CHART ───
+let fcTrendInst;
+function initFcTrendChart() {
+  if (fcTrendInst) return;
+  const lbs = ['พ.ค.25','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.','ม.ค.26','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.'];
+  const hist = [9800,10200,11500,13100,12800,10900,10500,11200,10300,11000,11600,12100,null,null,null];
+  const fc   = [null,null,null,null,null,null,null,null,null,null,null,12100,12500,13800,15200];
+  const upper= [null,null,null,null,null,null,null,null,null,null,null,12700,13200,14700,16300];
+  const lower= [null,null,null,null,null,null,null,null,null,null,null,11500,11800,12900,14100];
+  const ctx = document.getElementById('fcTrendChart').getContext('2d');
+  fcTrendInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: lbs,
+      datasets: [
+        { label: 'Actual', data: hist, borderColor: '#00e5b4', tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
+        { label: 'Forecast', data: fc, borderColor: '#4f8fff', borderDash: [5,4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false },
+        { label: 'Upper CI', data: upper, borderColor: 'transparent', pointRadius: 0, fill: false },
+        { label: 'Lower CI', data: lower, borderColor: 'transparent', pointRadius: 0, fill: 2, backgroundColor: '#4f8fff18' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { maxRotation: 45 } },
+        y: { grid: { color: gridColor }, ticks: { callback: v => v.toLocaleString() } }
+      }
+    }
+  });
+}
+
+// ─── SEASONAL PATTERN ───
+let seasonInst;
+function initSeasonChart() {
+  if (seasonInst) return;
+  const ctx = document.getElementById('seasonChart').getContext('2d');
+  seasonInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],
+      datasets: [{
+        label: 'Seasonal Index',
+        data: [0.95, 1.00, 1.02, 1.05, 1.08, 1.22, 1.35, 1.30, 1.15, 1.02, 1.05, 1.10],
+        backgroundColor: (ctx) => {
+          const v = ctx.raw;
+          if (v >= 1.2) return '#00e5b4aa';
+          if (v >= 1.1) return '#4f8fffaa';
+          return '#4a5470';
+        },
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor } },
+        y: { grid: { color: gridColor }, ticks: { callback: v => v.toFixed(2) + 'x' }, min: 0.8, max: 1.45 }
+      }
+    }
+  });
+}
+
+// ─── WHAT-IF CHART ───
+let wiInst;
+function initWiChart() {
+  if (wiInst) return;
+  const ctx = document.getElementById('wiChart').getContext('2d');
+  wiInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Baseline','Scenario'],
+      datasets: [{
+        data: [12150, 14280],
+        backgroundColor: ['#4a5470','#00e5b4aa'],
+        borderColor: ['#4a5470','#00e5b4'],
+        borderWidth: 1, borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor } },
+        y: { grid: { color: gridColor }, ticks: { callback: v => v.toLocaleString() }, min: 8000 }
+      }
+    }
+  });
+}
+
+// ─── WHAT-IF LOGIC ───
+function updateWhatif() {
+  const rain = parseInt(document.getElementById('sl-rain').value);
+  const pm   = parseInt(document.getElementById('sl-pm').value);
+  const temp = parseInt(document.getElementById('sl-temp').value);
+  const hol  = parseInt(document.getElementById('sl-hol').value);
+
+  document.getElementById('v-rain').textContent = rain + 'mm';
+  document.getElementById('v-pm').textContent   = pm;
+  document.getElementById('v-temp').textContent = temp + '°C';
+  document.getElementById('v-hol').textContent  = hol + ' วัน';
+
+  const base = 12150;
+  const rainEffect  = ((rain - 80) / 80) * 0.25;
+  const pmEffect    = ((pm - 35) / 35) * 0.18;
+  const tempEffect  = ((temp - 30) / 30) * 0.09;
+  const holEffect   = ((hol - 2) / 2) * 0.14;
+
+  const total = base * (1 + Math.max(-0.4, rainEffect + pmEffect + tempEffect + holEffect));
+  const forecast = Math.round(total);
+  const delta    = ((forecast - base) / base * 100).toFixed(1);
+  const stock    = Math.round(forecast * 1.2 / 30 * 30) + ' กล่อง';
+
+  document.getElementById('wi-forecast').textContent = forecast.toLocaleString();
+  const deltaEl = document.getElementById('wi-delta');
+  deltaEl.textContent = (delta >= 0 ? '+' : '') + delta + '%';
+  deltaEl.style.color = delta >= 10 ? '#ff5c6a' : delta >= 0 ? '#00e5b4' : '#ffb347';
+  document.getElementById('wi-stock').textContent = stock;
+
+  const riskPct = (forecast / base - 1) * 100;
+  const riskEl = document.getElementById('wi-risk-level');
+  if (riskPct > 20) { riskEl.textContent = 'สูง'; riskEl.style.color = '#ff5c6a'; }
+  else if (riskPct > 5) { riskEl.textContent = 'ปานกลาง'; riskEl.style.color = '#ffb347'; }
+  else { riskEl.textContent = 'ต่ำ'; riskEl.style.color = '#00e5b4'; }
+
+  const factors = document.querySelectorAll('#wi-factors-list .risk-item span:last-child');
+  const effs = [rainEffect, pmEffect, tempEffect, holEffect];
+  effs.forEach((e, i) => {
+    const pct = (e * 100).toFixed(1);
+    factors[i].textContent = (pct >= 0 ? '+' : '') + pct + '%';
+    factors[i].style.color = e > 0 ? '#00e5b4' : e < 0 ? '#ff5c6a' : '#8b96b0';
+  });
+
+  if (wiInst) {
+    wiInst.data.datasets[0].data = [base, forecast];
+    wiInst.update();
+  }
+}
+
+// ─── INIT ON LOAD ───
+window.addEventListener('load', () => {
+  setTimeout(() => { initMainChart(); initDrugChart(); }, 300);
+});
+</script>
+
+</body>
+</html>
